@@ -587,7 +587,7 @@ public class SettingsActivity extends Activity {
         StringBuilder sb = new StringBuilder();
         sb.append("=== CapsuleBar 诊断报告（本地兜底）===\n");
         sb.append("提示: SystemUI 未在 1.5s 内响应诊断请求（可能模块未勾选 SystemUI、未激活或尚未重启系统界面）。\n");
-        sb.append("版本: v8.1 (115) · API 101\n");
+        sb.append("版本: v8.1-fix1 (115) · API 101\n");
         sb.append("设备: ").append(Build.BRAND).append(" ").append(Build.MODEL)
                 .append(" (").append(Build.DEVICE).append(")\n");
         sb.append("系统: Android ").append(Build.VERSION.RELEASE)
@@ -736,7 +736,7 @@ public class SettingsActivity extends Activity {
         titleCol.addView(titleLine);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("状态栏聚合胶囊 · v8.1 (API 101)");
+        subtitle.setText("状态栏聚合胶囊 · v8.1-fix1 (API 101)");
         subtitle.setTextColor(colorTextSecondary);
         subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
         LinearLayout.LayoutParams subLp = matchWrap();

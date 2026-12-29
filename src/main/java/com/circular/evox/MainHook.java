@@ -46,7 +46,7 @@ public class MainHook {
             return;
         }
 
-        HookBridge.log("CapsuleBar v115 (v8.1 · API 101) LOADED pid=" + Process.myPid()
+        HookBridge.log("CapsuleBar v115 (v8.1-fix1 · API 101) LOADED pid=" + Process.myPid()
                 + " sdk=" + Build.VERSION.SDK_INT + " brand=" + Build.BRAND);
 
         viewManager.loadRemoteConfig();

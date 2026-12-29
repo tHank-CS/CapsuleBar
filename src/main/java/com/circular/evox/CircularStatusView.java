@@ -927,7 +927,7 @@ public class CircularStatusView extends View {
 
         if (!sAliveLogged) {
             sAliveLogged = true;
-            HookBridge.log("CapsuleBar ALIVE v115 (v8.1 · API 101) style=" + style + " w=" + (int) w + " h=" + (int) h);
+            HookBridge.log("CapsuleBar ALIVE v115 (v8.1-fix1 · API 101) style=" + style + " w=" + (int) w + " h=" + (int) h);
         }
 
         try {
