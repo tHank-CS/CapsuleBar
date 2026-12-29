@@ -100,6 +100,23 @@ public class CircularStatusView extends View {
             {0.4f, 0.8f, -0.3f, -0.5f}
     };
     public float baseVisualScale = 1f;
+
+    /** 桌面胶囊因状态栏行高不足而被限高时，回调实际行高；未被限高时回调 0。 */
+    public interface RowHeightListener {
+        void onRowHeightMeasured(int rowHeightPx);
+    }
+
+    public RowHeightListener rowHeightListener;
+    /** 额外的行高上限（0 = 不限）。锁屏胶囊沿用桌面的行高，使两处的占位、缩放与中心点一致。 */
+    private int rowHeightCapPx = 0;
+
+    public void setRowHeightCapPx(int px) {
+        int v = Math.max(0, px);
+        if (this.rowHeightCapPx == v) return;
+        this.rowHeightCapPx = v;
+        requestLayout();
+    }
+
     public float restingTranslationX = 0f;
     public boolean isTransitionOverlay = false;
     public boolean suppressDrawForGlide = false;
@@ -883,7 +900,11 @@ public class CircularStatusView extends View {
         int measuredW = desiredW;
         int measuredH = desiredH;
         float visualScale = 1f;
-        if ((hMode == MeasureSpec.AT_MOST || hMode == MeasureSpec.EXACTLY) && hLimit > 0 && desiredH > hLimit) {
+        if (hMode == MeasureSpec.UNSPECIFIED) hLimit = 0;
+        if (rowHeightCapPx > 0 && (hLimit <= 0 || rowHeightCapPx < hLimit)) hLimit = rowHeightCapPx;
+        boolean rowLimited = hLimit > 0 && desiredH > hLimit;
+        if (rowHeightListener != null) rowHeightListener.onRowHeightMeasured(rowLimited ? hLimit : 0);
+        if (rowLimited) {
             // 父容器（如 MIUI 14 状态栏行）锁死行高时，保持胶囊严格等比测量，超出部分用等比 scaleX/scaleY 视觉放大，避免压扁拉长
             measuredH = hLimit;
             measuredW = Math.max(1, Math.round(measuredH * (baseW / baseH)));

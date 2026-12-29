@@ -800,11 +800,18 @@ public final class CapsuleViewManager {
         }
     }
 
+    private volatile int homeRowHeightPx = 0;
+
     public CircularStatusView createConfiguredView(Context context, String tag) {
         loadSysuiCacheIfNeeded(context);
         CircularStatusView circularView = new CircularStatusView(context);
         circularView.setTag(tag != null ? tag : HOME_VIEW_TAG);
         circularView.tintColor = resolveTintForTag(tag);
+        if (KG_VIEW_TAG.equals(tag)) {
+            circularView.setRowHeightCapPx(homeRowHeightPx);
+        } else if (!SHADE_VIEW_TAG.equals(tag)) {
+            circularView.rowHeightListener = this::onHomeRowHeightMeasured;
+        }
 
         circularView.applyVisualConfig(config);
         state.applySnapshotToView(circularView);
@@ -982,6 +989,20 @@ public final class CapsuleViewManager {
             android.view.ViewParent p = old.getParent();
             if (p instanceof ViewGroup) {
                 try { ((ViewGroup) p).removeView(old); } catch (Throwable ignored) {}
+            }
+        }
+    }
+
+    /**
+     * 桌面状态栏的行高通常小于放大后的胶囊，胶囊按行高占位、再以中心点放大；锁屏的行高不受限，
+     * 胶囊按完整尺寸占位，右缘因此比桌面少伸出一截。让锁屏胶囊使用同一行高，两处位置即可一致。
+     */
+    private void onHomeRowHeightMeasured(int rowHeightPx) {
+        if (homeRowHeightPx == rowHeightPx) return;
+        homeRowHeightPx = rowHeightPx;
+        for (CircularStatusView v : getActiveViewsSnapshot()) {
+            if (KG_VIEW_TAG.equals(v.getTag())) {
+                v.post(() -> v.setRowHeightCapPx(homeRowHeightPx));
             }
         }
     }
