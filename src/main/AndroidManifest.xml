@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.circular.evox"
     android:versionCode="115"
-    android:versionName="8.1-fix1">
+    android:versionName="8.fix">
 
     <uses-sdk
         android:minSdkVersion="31"
