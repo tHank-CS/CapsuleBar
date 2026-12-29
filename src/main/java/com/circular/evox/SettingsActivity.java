@@ -587,7 +587,7 @@ public class SettingsActivity extends Activity {
         StringBuilder sb = new StringBuilder();
         sb.append("=== CapsuleBar 诊断报告（本地兜底）===\n");
         sb.append("提示: SystemUI 未在 1.5s 内响应诊断请求（可能模块未勾选 SystemUI、未激活或尚未重启系统界面）。\n");
-        sb.append("版本: v8.1-fix1 (115) · API 101\n");
+        sb.append("版本: v8.fix (115) · API 101\n");
         sb.append("设备: ").append(Build.BRAND).append(" ").append(Build.MODEL)
                 .append(" (").append(Build.DEVICE).append(")\n");
         sb.append("系统: Android ").append(Build.VERSION.RELEASE)
@@ -697,27 +697,26 @@ public class SettingsActivity extends Activity {
         scroll.addView(root, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // 顶部标题栏（左侧 CapsuleBar + 右上角重启 SystemUI 按钮）
+        // 顶部标题栏：第一行为 CapsuleBar 与重启按钮，第二行为版本徽章与副标题，避免徽章被按钮挤压
         LinearLayout headerRow = new LinearLayout(this);
         headerRow.setOrientation(LinearLayout.HORIZONTAL);
         headerRow.setGravity(Gravity.CENTER_VERTICAL);
-
-        LinearLayout titleCol = new LinearLayout(this);
-        titleCol.setOrientation(LinearLayout.VERTICAL);
-
-        LinearLayout titleLine = new LinearLayout(this);
-        titleLine.setOrientation(LinearLayout.HORIZONTAL);
-        titleLine.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView title = new TextView(this);
         title.setText("CapsuleBar");
         title.setTextColor(colorTextPrimary);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
-        titleLine.addView(title);
+        title.setMaxLines(1);
+        title.setAutoSizeTextTypeUniformWithConfiguration(18, 28, 1, TypedValue.COMPLEX_UNIT_SP);
+        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        titleLp.rightMargin = dp(10);
+        headerRow.addView(title, titleLp);
 
         TextView verTag = new TextView(this);
-        verTag.setText("v8.1");
+        verTag.setText("v8.fix");
+        verTag.setSingleLine(true);
         verTag.setTextColor(colorOnAccent);
         verTag.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
         verTag.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
@@ -729,22 +728,13 @@ public class SettingsActivity extends Activity {
         verTag.setBackground(verBg);
         LinearLayout.LayoutParams verLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        verLp.leftMargin = dp(8);
+        verLp.rightMargin = dp(8);
         verTag.setOnClickListener(v -> onVersionBadgeTapped(v));
-        titleLine.addView(verTag, verLp);
-
-        titleCol.addView(titleLine);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("状态栏聚合胶囊 · v8.1-fix1 (API 101)");
+        subtitle.setText("状态栏聚合胶囊 · API 101");
         subtitle.setTextColor(colorTextSecondary);
         subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-        LinearLayout.LayoutParams subLp = matchWrap();
-        subLp.topMargin = dp(3);
-        titleCol.addView(subtitle, subLp);
-
-        headerRow.addView(titleCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
         Button restartBtn = createPillButton("重启 SystemUI");
         restartBtn.setOnClickListener(v -> restartSystemUiWithRootCheck());
         restartBtn.setOnLongClickListener(v -> {
@@ -754,9 +744,18 @@ public class SettingsActivity extends Activity {
         });
         headerRow.addView(restartBtn);
 
-        LinearLayout.LayoutParams headerLp = matchWrap();
-        headerLp.bottomMargin = dp(16);
-        root.addView(headerRow, headerLp);
+        root.addView(headerRow, matchWrap());
+
+        LinearLayout subRow = new LinearLayout(this);
+        subRow.setOrientation(LinearLayout.HORIZONTAL);
+        subRow.setGravity(Gravity.CENTER_VERTICAL);
+        subRow.addView(verTag, verLp);
+        subRow.addView(subtitle, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout.LayoutParams subRowLp = matchWrap();
+        subRowLp.topMargin = dp(4);
+        subRowLp.bottomMargin = dp(16);
+        root.addView(subRow, subRowLp);
 
         // 状态与未生效提示卡片（参考 KernelSU 柔和主色容器卡片，无描边）
         LinearLayout statusCard = createCard();
@@ -2975,7 +2974,7 @@ public class SettingsActivity extends Activity {
 
     private void showFullSpoilerDialog() {
         if (!isChristmasEventActive()) return;
-        String guide = "1. 连点页面顶部的「v8.1」小徽章 7 次 → 解锁圣诞红绿金自定义配色\n\n"
+        String guide = "1. 连点页面顶部的「v8.fix」小徽章 7 次 → 解锁圣诞红绿金自定义配色\n\n"
                 + "2. 在设置页摇一摇手机 → 触发 5 秒暴风雪 + 解锁冬日波浪充电进度\n\n"
                 + "3. 长按「重启 SystemUI」按钮（不会重启） → 解锁极简圣诞胶囊预设\n\n"
                 + "4. 把垂直位置微调 (Y) 拉到 +12dp，再把水平位置微调 (X) 拉到 +25dp 松手（触发后自动还原原坐标） → 解锁圆环雪球样式推荐\n\n"
