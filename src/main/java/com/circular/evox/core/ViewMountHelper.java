@@ -542,7 +542,8 @@ public final class ViewMountHelper {
             return isSlotEnabledInCapsule(com.circular.evox.GestureConfig.SLOT_ALARM);
         }
         if (lower.equals("location") || lower.equals("gps")) {
-            return isSlotEnabledInCapsule(com.circular.evox.GestureConfig.SLOT_LOCATION);
+            // 定位图标会随应用取用位置频繁出现在胶囊外侧，无论胶囊是否勾选「定位」都不再保留原生图标
+            return true;
         }
         if (lower.equals("zen") || lower.equals("dnd") || lower.equals("do_not_disturb")) {
             return isSlotEnabledInCapsule(com.circular.evox.GestureConfig.SLOT_DND);
