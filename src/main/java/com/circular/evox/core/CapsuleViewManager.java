@@ -993,6 +993,24 @@ public final class CapsuleViewManager {
         }
     }
 
+    /** 是否有胶囊绘制到该容器边界之外（此时给容器开硬件图层会裁掉超出部分）。 */
+    public boolean isOverflowedByCapsule(View container) {
+        for (CircularStatusView v : getActiveViewsSnapshot()) {
+            if (v.overflowsAncestor(container)) return true;
+        }
+        return false;
+    }
+
+    public boolean containsCapsule(View container) {
+        if (container == null) return false;
+        for (CircularStatusView v : getActiveViewsSnapshot()) {
+            for (ViewParent p = v.getParent(); p != null; p = p.getParent()) {
+                if (p == container) return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * 桌面状态栏的行高通常小于放大后的胶囊，胶囊按行高占位、再以中心点放大；锁屏的行高不受限，
      * 胶囊按完整尺寸占位，右缘因此比桌面少伸出一截。让锁屏胶囊使用同一行高，两处位置即可一致。

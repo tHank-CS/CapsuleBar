@@ -106,6 +106,7 @@ public final class OplusFamily extends BaseViewFamily {
     protected List<RomPatch> getPatches() {
         return Arrays.asList(
                 new OplusSplitShadeHeaderPatch(),
+                new OplusShadeTransitionPatch(),
                 new OplusCapsuleTouchPatch()
         );
     }
@@ -491,7 +492,8 @@ public final class OplusFamily extends BaseViewFamily {
                     dm.topMargin = sm.topMargin;
                     dm.bottomMargin = sm.bottomMargin;
                     dm.setMarginStart(Math.max(marginPx, sm.getMarginStart()));
-                    dm.setMarginEnd(sm.getMarginEnd());
+                    // 与桌面胶囊的基础右边距一致，避免下拉过渡时两份胶囊错位重影
+                    dm.setMarginEnd(Math.max(marginPx, sm.getMarginEnd()));
                 }
                 // 确保至少有垂直居中与右边缘约束
                 int endToEnd = getIntField(lpClass, dstLp, "endToEnd", -1);
@@ -646,6 +648,62 @@ public final class OplusFamily extends BaseViewFamily {
                     }
                 }
             } catch (Throwable ignored) {}
+        }
+    }
+
+    /**
+     * ColorOS 下拉过渡补丁：动画期间系统会为顶栏图标容器开启硬件图层 (RenderBooster)，并用
+     * StatusBarFakeFrame 重绘一份桌面状态图标做交叉淡化。两者都按容器大小裁剪，而胶囊放大后高于容器，
+     * 于是动画中上下和右侧被切掉，播完才恢复。
+     */
+    private static final class OplusShadeTransitionPatch implements RomPatch {
+
+        private static final String RENDER_BOOSTER =
+                "com.oplusos.systemui.common.rendercache.RenderBooster";
+        private static final String FAKE_FRAME =
+                "com.oplus.systemui.seamless.widget.StatusBarFakeFrame";
+
+        @Override
+        public String getName() {
+            return "OplusShadeTransitionPatch";
+        }
+
+        @Override
+        public boolean matches(ClassLoader cl) {
+            return HookBridge.findClassIfExists(RENDER_BOOSTER, cl) != null
+                    || HookBridge.findClassIfExists(FAKE_FRAME, cl) != null;
+        }
+
+        @Override
+        public void apply(ClassLoader cl, HookContext ctx) {
+            HookBridge.hookAllMethods(HookBridge.findClassIfExists(RENDER_BOOSTER, cl), "setLayerType",
+                    new HookBridge.HookCallback() {
+                @Override
+                protected void before(HookBridge.HookParam cb) {
+                    if (cb.args == null || cb.args.length != 2 || !Boolean.TRUE.equals(cb.args[1])) return;
+                    if (cb.args[0] instanceof ViewGroup
+                            && ctx.viewManager.isOverflowedByCapsule((View) cb.args[0])) {
+                        cb.returnAndSkip(null);
+                    }
+                }
+            });
+
+            Class<?> fakeFrame = HookBridge.findClassIfExists(FAKE_FRAME, cl);
+            HookBridge.HookCallback relax = new HookBridge.HookCallback() {
+                @Override
+                protected void after(HookBridge.HookParam cb) {
+                    if (!(cb.thisObject instanceof ViewGroup)) return;
+                    Object real = HookBridge.getObjectField(cb.thisObject, "mView");
+                    if (!(real instanceof View) || !ctx.viewManager.containsCapsule((View) real)) return;
+                    // 假图标自身、其容器与整行假状态栏，共三层
+                    ViewParent p = (ViewParent) cb.thisObject;
+                    for (int i = 0; i < 3 && p instanceof ViewGroup; i++, p = p.getParent()) {
+                        CircularStatusView.allowOverflow((ViewGroup) p);
+                    }
+                }
+            };
+            HookBridge.hookAllMethods(fakeFrame, "bindRealView", relax);
+            HookBridge.hookAllMethods(fakeFrame, "resetLayoutParams", relax);
         }
     }
 

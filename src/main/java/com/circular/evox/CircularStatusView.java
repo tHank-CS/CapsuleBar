@@ -369,6 +369,54 @@ public class CircularStatusView extends View {
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
         super.onLayout(changed, left, top, right, bottom);
         post(this::clampToScreenRightEdge);
+        post(this::relaxOverflowingAncestors);
+    }
+
+    private static void mapToParent(View child, View parent, android.graphics.RectF r) {
+        child.getMatrix().mapRect(r);
+        r.offset(child.getLeft() - parent.getScrollX(), child.getTop() - parent.getScrollY());
+    }
+
+    private static boolean isOutside(android.graphics.RectF r, View v) {
+        return v.getWidth() > 0 && v.getHeight() > 0
+                && (r.left < -0.5f || r.top < -0.5f
+                || r.right > v.getWidth() + 0.5f || r.bottom > v.getHeight() + 0.5f);
+    }
+
+    /** 胶囊放大后的可见范围是否超出指定祖先的边界（target 不是祖先时返回 false）。 */
+    public boolean overflowsAncestor(View target) {
+        if (target == null || target == this || !isAttachedToWindow() || getWidth() <= 0) return false;
+        android.graphics.RectF r = new android.graphics.RectF(0f, 0f, getWidth(), getHeight());
+        View cur = this;
+        while (cur.getParent() instanceof View) {
+            View parent = (View) cur.getParent();
+            mapToParent(cur, parent, r);
+            if (parent == target) return isOutside(r, parent);
+            cur = parent;
+        }
+        return false;
+    }
+
+    /**
+     * 胶囊超出行高时靠 scale 放大绘制。祖先做透明度动画时，系统会按祖先自身大小开离屏图层，
+     * 超出部分随之被裁掉，直到动画结束。对确实被超出的祖先关闭裁剪与重叠渲染，透明度改为逐笔绘制。
+     */
+    private void relaxOverflowingAncestors() {
+        if (isTransitionOverlay || !isAttachedToWindow() || getWidth() <= 0) return;
+        android.graphics.RectF r = new android.graphics.RectF(0f, 0f, getWidth(), getHeight());
+        View cur = this;
+        for (int i = 0; i < 8 && cur.getParent() instanceof android.view.ViewGroup; i++) {
+            android.view.ViewGroup vg = (android.view.ViewGroup) cur.getParent();
+            mapToParent(cur, vg, r);
+            if (isOutside(r, vg)) allowOverflow(vg);
+            cur = vg;
+        }
+    }
+
+    public static void allowOverflow(android.view.ViewGroup vg) {
+        if (vg.getClipChildren()) vg.setClipChildren(false);
+        if (vg.getClipToPadding()) vg.setClipToPadding(false);
+        if (vg.getHasOverlappingRendering()) vg.forceHasOverlappingRendering(false);
     }
 
     private void clampToScreenRightEdge() {
