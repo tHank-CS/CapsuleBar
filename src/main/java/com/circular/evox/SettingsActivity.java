@@ -845,6 +845,19 @@ public class SettingsActivity extends Activity {
         return rootContainer;
     }
 
+    /** 窄屏或字体较宽时缩小标题，保证右侧的版本徽章和重启按钮完整显示。 */
+    private void fitHeaderTitle(TextView title, View badge, View button) {
+        int spec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+        badge.measure(spec, spec);
+        button.measure(spec, spec);
+        int avail = getResources().getDisplayMetrics().widthPixels - dp(40 + 8 + 8)
+                - badge.getMeasuredWidth() - button.getMeasuredWidth();
+        String text = title.getText().toString();
+        for (float sp = 23.5f; sp >= 17f && title.getPaint().measureText(text) > avail; sp -= 0.5f) {
+            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        }
+    }
+
     private LinearLayout buildTopHeader() {
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.VERTICAL);
@@ -894,6 +907,7 @@ public class SettingsActivity extends Activity {
             return true;
         });
         titleRow.addView(restartBtn);
+        fitHeaderTitle(titleTv, verPill, restartBtn);
         header.addView(titleRow, matchWrap());
 
         // 正常已连接：轻量单行状态 + 图标级刷新按钮 + 右侧圣诞留存胶囊（避免挤压顶行）
