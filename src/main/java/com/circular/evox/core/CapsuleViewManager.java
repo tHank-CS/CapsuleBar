@@ -768,7 +768,7 @@ public final class CapsuleViewManager {
         try {
             StringBuilder sb = new StringBuilder();
             sb.append("=== CapsuleBar 诊断报告 ===\n");
-            sb.append("版本: v9.0 (117) · API 101\n");
+            sb.append("版本: v9.fix (117) · API 101\n");
             sb.append("设备: ").append(Build.BRAND).append(" ").append(Build.MODEL)
                     .append(" (").append(Build.DEVICE).append(")\n");
             sb.append("系统: Android ").append(Build.VERSION.RELEASE)

@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/Version-v9.0-blue?style=flat-square">
+  <img alt="Version" src="https://img.shields.io/badge/Version-v9.fix-blue?style=flat-square">
   <img alt="Android" src="https://img.shields.io/badge/Android-12--17-green?style=flat-square">
   <img alt="Xposed API" src="https://img.shields.io/badge/Xposed-API%20101%2B-purple?style=flat-square">
   <img alt="UI" src="https://img.shields.io/badge/UI-Material%203%20Expressive-teal?style=flat-square">

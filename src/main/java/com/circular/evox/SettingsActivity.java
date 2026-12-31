@@ -437,7 +437,7 @@ public class SettingsActivity extends Activity {
             PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
             if (!TextUtils.isEmpty(pi.versionName)) return "v" + pi.versionName;
         } catch (Throwable ignored) {}
-        return "v9.0";
+        return "v9.fix";
     }
 
     private long getVersionCodeValue() {
@@ -3242,7 +3242,7 @@ public class SettingsActivity extends Activity {
 
     private void showFullSpoilerDialog() {
         if (!isChristmasEventActive()) return;
-        String guide = "1. 连点页面顶部的「v9.0」小徽章 7 次 → 解锁圣诞红绿金自定义配色\n\n"
+        String guide = "1. 连点页面顶部的「v9.fix」小徽章 7 次 → 解锁圣诞红绿金自定义配色\n\n"
                 + "2. 在设置页摇一摇手机 → 触发 5 秒暴风雪 + 解锁冬日波浪充电进度\n\n"
                 + "3. 长按「重启 SystemUI」按钮（不会重启） → 解锁极简圣诞胶囊预设\n\n"
                 + "4. 把垂直位置微调 (Y) 拉到 +12dp，再把水平位置微调 (X) 拉到 +25dp 松手（触发后自动还原原坐标） → 解锁圆环雪球样式推荐\n\n"

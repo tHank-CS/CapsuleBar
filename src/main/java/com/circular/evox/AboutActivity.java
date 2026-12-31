@@ -236,7 +236,7 @@ public class AboutActivity extends Activity {
             long vCode = Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
             return "v" + vName + " (" + vCode + ")";
         } catch (Throwable ignored) {
-            return "v9.0";
+            return "v9.fix";
         }
     }
 

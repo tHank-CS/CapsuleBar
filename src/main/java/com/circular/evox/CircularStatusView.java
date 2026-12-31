@@ -1120,7 +1120,7 @@ public class CircularStatusView extends View {
 
         if (!isInPreview() && !sAliveLogged) {
             sAliveLogged = true;
-            HookBridge.log("CapsuleBar ALIVE v117 (v9.0 · API 101) style=" + style + " w=" + (int) w + " h=" + (int) h);
+            HookBridge.log("CapsuleBar ALIVE v117 (v9.fix · API 101) style=" + style + " w=" + (int) w + " h=" + (int) h);
         }
 
         if (!isInPreview() && desiredWidthDirty) {
